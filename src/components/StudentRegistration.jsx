@@ -1,7 +1,8 @@
+
 "use client";
 
-
 import { useState } from "react";
+
 export default function StudentRegistration() {
   const [form, setForm] = useState({
     name: "",
@@ -16,6 +17,7 @@ export default function StudentRegistration() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function handleChange(e) {
     const { name, value, checked, type } = e.target;
@@ -29,22 +31,31 @@ export default function StudentRegistration() {
     setMessage("");
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+
+    if (isSubmitting) return;
 
     const nextErrors = {};
 
     if (!form.name.trim()) {
       nextErrors.name = "Full name is required.";
+    } else if (form.name.trim().length < 2) {
+      nextErrors.name = "Name must have at least 2 characters.";
     }
 
     if (!form.email.trim()) {
       nextErrors.email = "Email is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
+    } else if (
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
+    ) {
       nextErrors.email = "Enter a valid email address.";
     }
 
-    if (form.phone && !/^[0-9+\s()-]{7,20}$/.test(form.phone)) {
+    if (
+      form.phone &&
+      !/^[0-9+\s()-]{7,20}$/.test(form.phone.trim())
+    ) {
       nextErrors.phone = "Enter a valid phone number.";
     }
 
@@ -55,25 +66,90 @@ export default function StudentRegistration() {
       !/[A-Za-z]/.test(form.password) ||
       !/[0-9]/.test(form.password)
     ) {
-      nextErrors.password = "Use 8+ characters with a letter and number.";
+      nextErrors.password =
+        "Use 8+ characters with a letter and number.";
     }
 
     if (!form.confirmPassword) {
-      nextErrors.confirmPassword = "Please confirm your password.";
+      nextErrors.confirmPassword =
+        "Please confirm your password.";
     } else if (form.password !== form.confirmPassword) {
       nextErrors.confirmPassword = "Passwords do not match.";
     }
 
     if (!form.terms) {
-      nextErrors.terms = "Please accept the Terms and Conditions.";
+      nextErrors.terms =
+        "Please accept the Terms and Conditions.";
     }
 
     setErrors(nextErrors);
 
-    if (Object.keys(nextErrors).length === 0) {
+    if (Object.keys(nextErrors).length > 0) {
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      setMessage("");
+
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: form.name.trim(),
+          email: form.email.trim().toLowerCase(),
+          phone: form.phone.trim(),
+          password: form.password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 409) {
+          setErrors((prev) => ({
+            ...prev,
+            email: "This email is already registered.",
+          }));
+        } else if (data.errors) {
+          const apiErrors = {};
+
+          Object.entries(data.errors).forEach(([key, value]) => {
+            if (value?.length) {
+              apiErrors[key] = value[0];
+            }
+          });
+
+          setErrors((prev) => ({
+            ...prev,
+            ...apiErrors,
+          }));
+        }
+
+        setMessage(
+          data.message || "Registration failed. Please try again."
+        );
+        return;
+      }
+
       setMessage(
-        "Form validated successfully! Backend registration is not connected yet."
+        "Registration successful! Redirecting to login..."
       );
+
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+
+      window.location.href = "/login";
+      return;
+
+    } catch (error) {
+      console.error("Registration error:", error);
+      setMessage(
+        "Unable to connect to the server. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -81,7 +157,11 @@ export default function StudentRegistration() {
     <main className="register-screen">
       <section className="register-layout">
         <div className="register-form-panel">
-          <a className="bb-logo" href="/" aria-label="Boarding Buddy home">
+          <a
+            className="bb-logo"
+            href="/"
+            aria-label="Boarding Buddy home"
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 10.5 12 3l9 7.5" />
               <path d="M5.5 9v11h13V9M9.5 20v-7h5v7" />
@@ -94,7 +174,11 @@ export default function StudentRegistration() {
             <p>Join our community</p>
           </header>
 
-          <form className="register-form" onSubmit={handleSubmit} noValidate>
+          <form
+            className="register-form"
+            onSubmit={handleSubmit}
+            noValidate
+          >
             <div className="field-group">
               <label htmlFor="name">Full Name</label>
               <input
@@ -107,7 +191,11 @@ export default function StudentRegistration() {
                 onChange={handleChange}
                 aria-invalid={Boolean(errors.name)}
               />
-              {errors.name && <small className="field-error">{errors.name}</small>}
+              {errors.name && (
+                <small className="field-error">
+                  {errors.name}
+                </small>
+              )}
             </div>
 
             <div className="field-group">
@@ -122,11 +210,17 @@ export default function StudentRegistration() {
                 onChange={handleChange}
                 aria-invalid={Boolean(errors.email)}
               />
-              {errors.email && <small className="field-error">{errors.email}</small>}
+              {errors.email && (
+                <small className="field-error">
+                  {errors.email}
+                </small>
+              )}
             </div>
 
             <div className="field-group">
-              <label htmlFor="phone">Phone Number <span>(Optional)</span></label>
+              <label htmlFor="phone">
+                Phone Number <span>(Optional)</span>
+              </label>
               <input
                 id="phone"
                 name="phone"
@@ -137,7 +231,11 @@ export default function StudentRegistration() {
                 onChange={handleChange}
                 aria-invalid={Boolean(errors.phone)}
               />
-              {errors.phone && <small className="field-error">{errors.phone}</small>}
+              {errors.phone && (
+                <small className="field-error">
+                  {errors.phone}
+                </small>
+              )}
             </div>
 
             <div className="field-group">
@@ -156,24 +254,34 @@ export default function StudentRegistration() {
                 <button
                   className="password-toggle"
                   type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() =>
+                    setShowPassword((prev) => !prev)
+                  }
+                  aria-label={
+                    showPassword ? "Hide password" : "Show password"
+                  }
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
               </div>
               {errors.password && (
-                <small className="field-error">{errors.password}</small>
+                <small className="field-error">
+                  {errors.password}
+                </small>
               )}
             </div>
 
             <div className="field-group">
-              <label htmlFor="confirmPassword">Confirm Password</label>
+              <label htmlFor="confirmPassword">
+                Confirm Password
+              </label>
               <div className="password-wrap">
                 <input
                   id="confirmPassword"
                   name="confirmPassword"
-                  type={showConfirmPassword ? "text" : "password"}
+                  type={
+                    showConfirmPassword ? "text" : "password"
+                  }
                   placeholder="Confirm your password"
                   autoComplete="new-password"
                   value={form.confirmPassword}
@@ -183,21 +291,30 @@ export default function StudentRegistration() {
                 <button
                   className="password-toggle"
                   type="button"
-                  onClick={() => setShowConfirmPassword((prev) => !prev)}
+                  onClick={() =>
+                    setShowConfirmPassword((prev) => !prev)
+                  }
                   aria-label={
-                    showConfirmPassword ? "Hide password" : "Show password"
+                    showConfirmPassword
+                      ? "Hide password"
+                      : "Show password"
                   }
                 >
                   {showConfirmPassword ? "Hide" : "Show"}
                 </button>
               </div>
               {errors.confirmPassword && (
-                <small className="field-error">{errors.confirmPassword}</small>
+                <small className="field-error">
+                  {errors.confirmPassword}
+                </small>
               )}
             </div>
 
             <div className="terms-area">
-              <label className="terms-label" htmlFor="terms">
+              <label
+                className="terms-label"
+                htmlFor="terms"
+              >
                 <input
                   id="terms"
                   name="terms"
@@ -206,22 +323,36 @@ export default function StudentRegistration() {
                   onChange={handleChange}
                 />
                 <span>
-                  I agree to the <a href="/terms">Terms and Conditions</a>
+                  I agree to the{" "}
+                  <a href="/terms">
+                    Terms and Conditions
+                  </a>
                 </span>
               </label>
-              {errors.terms && <small className="field-error">{errors.terms}</small>}
+              {errors.terms && (
+                <small className="field-error">
+                  {errors.terms}
+                </small>
+              )}
             </div>
 
-            <button className="register-submit" type="submit">
-              Register
+            <button
+              className="register-submit"
+              type="submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Registering..." : "Register"}
             </button>
 
             {message && (
-              <p className="register-message" role="status">{message}</p>
+              <p className="register-message" role="status">
+                {message}
+              </p>
             )}
 
             <p className="register-login">
-              Already have an account? <a href="/login">Login</a>
+              Already have an account?{" "}
+              <a href="/login">Login</a>
             </p>
           </form>
         </div>
@@ -262,7 +393,11 @@ export default function StudentRegistration() {
             <div className="art-ground" />
           </div>
 
-          <h2>Better Places. Brighter<br />Futures.</h2>
+          <h2>
+            Better Places. Brighter
+            <br />
+            Futures.
+          </h2>
         </aside>
       </section>
     </main>

@@ -291,3 +291,17 @@
     padding: 16px;
   }
 }
+.analytics-error {
+  padding: 14px 18px;
+  margin: 20px 0;
+  border: 1px solid #f1b8b8;
+  border-radius: 9px;
+  background: #fff1f1;
+  color: #b42318;
+  font-size: 14px;
+}
+
+.analytics-export-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
