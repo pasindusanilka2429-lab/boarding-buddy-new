@@ -1,30 +1,63 @@
-# Boarding Buddy — Next.js frontend
+# Boarding Buddy — Boarding Management System
 
-This folder contains the frontend migrated from Vite + React Router to Next.js App Router. Existing page components and styles are retained; route files are under `src/app`.
+A full-stack student accommodation and boarding management system built with Next.js, React, Prisma and PostgreSQL.
 
-## Run locally
+## Project Setup
 
-1. Install Node.js 20.9 or later.
-2. Open a terminal in this folder.
-3. Run `npm install`.
-4. Run `npm run dev`.
-5. Open http://localhost:3000.
+### Requirements
+- Node.js 20.9 or later
+- PostgreSQL 19
+- npm
 
-## Routes
+### Installation
 
-- `/` — Student registration
-- `/admin` — Admin dashboard
-- `/admin/users` — User management
-- `/admin/boarding-verification` — Boarding verification
-- `/admin/complaints` — Complaints management
-- `/admin/reviews` — Review moderation
-- `/admin/analytics` — System analytics
-- `/admin/recommendations` — Boarding recommendations
-- `/admin/review-summaries` — AI review summarization
-- `/admin/settings` — Admin settings
+1. Clone the repository.
+2. Open the project folder in VS Code.
+3. Install dependencies:
 
-## Notes
+```bash
+npm install
+```
 
-- The interactive page components are Client Components (`"use client"`).
-- Global CSS is imported once from `src/app/layout.jsx`.
-- User and listing data shown in the current screens is sample/local state; connect the backend before treating actions or analytics as persistent/live.
+4. Configure your local `.env` file with your PostgreSQL database URL and authentication settings.
+5. Run database migrations:
+
+```bash
+npx prisma migrate dev
+```
+
+6. Start the development server:
+
+```bash
+npm run dev
+```
+
+7. Open `http://localhost:3000`.
+
+## Main Features
+
+- Student registration and authentication
+- Student dashboard and boarding search
+- Boarding management for owners
+- Booking management
+- Admin dashboard and user management
+- Boarding verification
+- Complaint management
+- System analytics
+- Reviews and recommendations
+- Password reset functionality
+
+## Technology Stack
+
+- Next.js 15
+- React 19
+- PostgreSQL
+- Prisma ORM
+- JavaScript
+- CSS Modules
+
+## Important
+
+- Never commit `.env` or private credentials.
+- Each developer should configure their own local environment.
+- Follow the assigned Git feature branch when developing new features.
