@@ -1,43 +1,108 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import "./AdminSettings.css";
 
-import { useState } from "react";
+const defaultSettings = {
+  siteName: "Boarding Buddy",
+  supportEmail: "support@boardingbuddy.lk",
+  timezone: "Asia/Colombo",
+  emailNotifications: true,
+  complaintAlerts: true,
+  boardingAlerts: true,
+  verifyBoardings: true,
+  moderateReviews: true,
+};
+
 export default function AdminSettings() {
-  const [settings, setSettings] = useState({
-    siteName: "Boarding Buddy",
-    supportEmail: "support@boardingbuddy.lk",
-    timezone: "Asia/Colombo",
-    adminName: "System Administrator",
-    adminEmail: "admin@boardingbuddy.lk",
-    emailNotifications: true,
-    complaintAlerts: true,
-    boardingAlerts: true,
-    twoFactor: false,
-    verifyBoardings: true,
-    moderateReviews: true,
-  });
+  const [settings, setSettings] = useState(defaultSettings);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  const [saved, setSaved] = useState(false);
-  const [password, setPassword] = useState("");
+  useEffect(() => {
+    let active = true;
 
-  function updateSetting(key, value) {
-    setSettings((previous) => ({ ...previous, [key]: value }));
-    setSaved(false);
-  }
+    async function loadSettings() {
+      try {
+        const response = await fetch("/api/admin/settings", {
+          credentials: "same-origin",
+          cache: "no-store",
+        });
 
-  function handleSave(event) {
-    event.preventDefault();
-    setSaved(true);
-  }
+        const data = await response.json();
 
-  function handlePasswordUpdate() {
-    if (password.trim().length < 8) {
-      alert("Password must contain at least 8 characters.");
-      return;
+        if (!response.ok) {
+          throw new Error(data.message || "Failed to load settings.");
+        }
+
+        if (active) {
+          setSettings({
+            ...defaultSettings,
+            ...data.settings,
+          });
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.message || "Unable to load settings.");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
     }
 
-    alert("Demo only: connect a backend to securely update your password.");
-    setPassword("");
+    loadSettings();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  function updateSetting(key, value) {
+    setSettings((previous) => ({
+      ...previous,
+      [key]: value,
+    }));
+
+    setSuccess("");
+    setError("");
+  }
+
+  async function handleSave(event) {
+    event.preventDefault();
+
+    setSaving(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await fetch("/api/admin/settings", {
+        method: "PUT",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(settings),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to save settings.");
+      }
+
+      setSettings({
+        ...defaultSettings,
+        ...data.settings,
+      });
+
+      setSuccess("Settings saved successfully!");
+    } catch (err) {
+      setError(err.message || "Unable to save settings.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   function Toggle({ label, description, settingKey }) {
@@ -59,6 +124,7 @@ export default function AdminSettings() {
           onClick={() =>
             updateSetting(settingKey, !settings[settingKey])
           }
+          disabled={loading || saving}
         >
           <span />
         </button>
@@ -66,24 +132,35 @@ export default function AdminSettings() {
     );
   }
 
+  if (loading) {
+    return (
+      <main className="admin-settings-page">
+        <p>Loading admin settings...</p>
+      </main>
+    );
+  }
+
   return (
-    <div className="admin-settings-page">
+    <main className="admin-settings-page">
       <header className="settings-header">
         <div>
           <a href="/admin" className="settings-back">
-            ← Back to Dashboard
+            &larr; Back to Dashboard
           </a>
-          <h1>Settings</h1>
-          <p>Manage your Boarding Buddy administration preferences.</p>
+          <h1>Admin Settings</h1>
+          <p>Configure your Boarding Buddy platform.</p>
         </div>
-
-        <span className="settings-status">Admin Panel</span>
       </header>
 
-      {saved && (
+      {error && (
+        <div className="settings-error" role="alert">
+          {error}
+        </div>
+      )}
+
+      {success && (
         <div className="settings-success" role="status">
-          ✓ Settings saved for this session.
-          <span> Persistent database saving is not connected yet.</span>
+          {success}
         </div>
       )}
 
@@ -105,6 +182,7 @@ export default function AdminSettings() {
                 onChange={(e) =>
                   updateSetting("siteName", e.target.value)
                 }
+                maxLength={100}
                 required
               />
             </label>
@@ -129,45 +207,14 @@ export default function AdminSettings() {
                   updateSetting("timezone", e.target.value)
                 }
               >
-                <option value="Asia/Colombo">Sri Lanka (UTC+05:30)</option>
-                <option value="Asia/Kolkata">India (UTC+05:30)</option>
+                <option value="Asia/Colombo">
+                  Sri Lanka (UTC+05:30)
+                </option>
+                <option value="Asia/Kolkata">
+                  India (UTC+05:30)
+                </option>
                 <option value="UTC">UTC</option>
               </select>
-            </label>
-          </div>
-        </section>
-
-        <section className="settings-card">
-          <div className="settings-section-heading">
-            <div className="settings-icon">👤</div>
-            <div>
-              <h2>Admin Profile</h2>
-              <p>Update the administrator's display information.</p>
-            </div>
-          </div>
-
-          <div className="settings-form-grid">
-            <label className="settings-field">
-              Admin Name
-              <input
-                value={settings.adminName}
-                onChange={(e) =>
-                  updateSetting("adminName", e.target.value)
-                }
-                required
-              />
-            </label>
-
-            <label className="settings-field">
-              Admin Email
-              <input
-                type="email"
-                value={settings.adminEmail}
-                onChange={(e) =>
-                  updateSetting("adminEmail", e.target.value)
-                }
-                required
-              />
             </label>
           </div>
         </section>
@@ -177,23 +224,25 @@ export default function AdminSettings() {
             <div className="settings-icon">🔔</div>
             <div>
               <h2>Notifications</h2>
-              <p>Choose which admin alerts you want to receive.</p>
+              <p>Choose your admin notification preferences.</p>
             </div>
           </div>
 
           <Toggle
             label="Email Notifications"
-            description="Receive important platform updates by email."
+            description="Enable email notification preferences."
             settingKey="emailNotifications"
           />
+
           <Toggle
             label="Complaint Alerts"
-            description="Get notified when a new complaint is submitted."
+            description="Enable alerts for submitted complaints."
             settingKey="complaintAlerts"
           />
+
           <Toggle
             label="Boarding Verification Alerts"
-            description="Get notified when a boarding requires verification."
+            description="Enable alerts for boarding verification."
             settingKey="boardingAlerts"
           />
         </section>
@@ -202,60 +251,20 @@ export default function AdminSettings() {
           <div className="settings-section-heading">
             <div className="settings-icon">🛡️</div>
             <div>
-              <h2>Security</h2>
-              <p>Manage basic account security preferences.</p>
-            </div>
-          </div>
-
-          <Toggle
-            label="Two-Factor Authentication"
-            description="Demo toggle for an additional sign-in security step."
-            settingKey="twoFactor"
-          />
-
-          <div className="settings-password">
-            <label className="settings-field">
-              New Password
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter at least 8 characters"
-                autoComplete="new-password"
-                minLength={8}
-              />
-            </label>
-            <button
-              type="button"
-              className="settings-secondary-button"
-              onClick={handlePasswordUpdate}
-            >
-              Update Password
-            </button>
-          </div>
-          <p className="settings-note">
-            Password changes and two-factor authentication need backend
-            authentication before they can work securely.
-          </p>
-        </section>
-
-        <section className="settings-card">
-          <div className="settings-section-heading">
-            <div className="settings-icon">🏠</div>
-            <div>
               <h2>Boarding & Review Management</h2>
-              <p>Choose the default moderation preferences.</p>
+              <p>Configure moderation preferences.</p>
             </div>
           </div>
 
           <Toggle
             label="Require Boarding Verification"
-            description="Flag newly submitted boarding listings for admin verification."
+            description="Set new boarding listings for admin verification."
             settingKey="verifyBoardings"
           />
+
           <Toggle
             label="Enable Review Moderation"
-            description="Flag submitted reviews for moderation by the admin team."
+            description="Enable the review moderation preference."
             settingKey="moderateReviews"
           />
         </section>
@@ -264,11 +273,16 @@ export default function AdminSettings() {
           <a href="/admin" className="settings-cancel">
             Cancel
           </a>
-          <button type="submit" className="settings-save">
-            Save Changes
+
+          <button
+            type="submit"
+            className="settings-save"
+            disabled={saving}
+          >
+            {saving ? "Saving..." : "Save Changes"}
           </button>
         </div>
       </form>
-    </div>
+    </main>
   );
 }

@@ -1,0 +1,498 @@
+
+.dashboard {
+  min-height: 100vh;
+  display: flex;
+  background: #f4f8fc;
+  color: #173b5e;
+  font-family: Inter, Arial, sans-serif;
+}
+
+.sidebar {
+  width: 250px;
+  min-height: 100vh;
+  background: #ffffff;
+  border-right: 1px solid #e7edf3;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 800;
+  color: #1769aa;
+  margin: 0 0 42px 8px;
+}
+
+.logo span {
+  color: #19a7a0;
+}
+
+.navTitle {
+  color: #91a0ae;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 0 0 14px 10px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 9px;
+  color: #687d91;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.active {
+  background: #eaf4fc;
+  color: #1672b9;
+}
+
+.sidebarBottom {
+  margin-top: auto;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 30px 38px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 35px;
+}
+
+.pageLabel {
+  color: #8293a3;
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+
+.pageTitle {
+  font-size: 25px;
+  margin: 0;
+  color: #173b5e;
+}
+
+.profileArea {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #dceefa;
+  color: #1769aa;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.profileName {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.profileRole {
+  color: #8999a8;
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.welcome {
+  background: linear-gradient(115deg, #1769aa, #19a7a0);
+  border-radius: 17px;
+  padding: 32px;
+  color: #ffffff;
+  margin-bottom: 30px;
+}
+
+.welcome h2 {
+  font-size: 25px;
+  margin: 0 0 10px;
+}
+
+.welcome p {
+  font-size: 14px;
+  margin: 0;
+  opacity: 0.9;
+}
+
+.searchSection {
+  background: #ffffff;
+  border: 1px solid #e8eef4;
+  border-radius: 15px;
+  padding: 23px;
+  margin-bottom: 32px;
+}
+
+.searchSection h3 {
+  margin: 0 0 16px;
+  font-size: 17px;
+}
+
+.searchForm {
+  display: flex;
+  gap: 12px;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 15px;
+  border: 1px solid #dce5ed;
+  border-radius: 9px;
+  outline: none;
+  font-size: 14px;
+}
+
+.searchInput:focus {
+  border-color: #2585c5;
+}
+
+.searchButton {
+  border: 0;
+  border-radius: 9px;
+  background: #1769aa;
+  color: #ffffff;
+  padding: 0 24px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 17px;
+}
+
+.sectionHeader h3 {
+  font-size: 19px;
+  margin: 0;
+}
+
+.sectionHeader span {
+  color: #1680bd;
+  font-size: 13px;
+}
+
+.recommendations {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.boardingCard {
+  background: #ffffff;
+  border: 1px solid #e8eef4;
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.cardImage {
+  height: 125px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #dceefa, #d8f1ed);
+  display: grid;
+  place-items: center;
+  color: #1769aa;
+  font-size: 34px;
+  margin-bottom: 16px;
+}
+
+.boardingCard h4 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+
+.cardLocation {
+  color: #8494a3;
+  font-size: 12px;
+  margin: 0 0 15px;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.price {
+  color: #1769aa;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.sampleLabel {
+  color: #8a98a5;
+  font-size: 10px;
+}
+
+.logoutButton {
+  width: 100%;
+  border: 0;
+  background: #fff0f0;
+  color: #c34c4c;
+  padding: 12px;
+  border-radius: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+
+.logoutButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.statusMessage {
+  padding: 30px;
+  color: #526b80;
+}
+
+@media (max-width: 1050px) {
+  .recommendations {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .main {
+    padding: 25px;
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    min-height: auto;
+    padding: 18px;
+  }
+
+  .logo {
+    margin: 0 0 18px;
+  }
+
+  .nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .navTitle,
+  .sidebarBottom {
+    display: none;
+  }
+
+  .main {
+    padding: 20px 15px;
+  }
+
+  .topbar {
+    align-items: flex-start;
+  }
+
+  .welcome {
+    padding: 24px;
+  }
+
+  .searchForm {
+    flex-direction: column;
+  }
+
+  .searchButton {
+    padding: 13px;
+  }
+
+  .recommendations {
+    grid-template-columns: 1fr;
+  }
+}
+.filterGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.filterGroup label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #526b80;
+}
+
+.filterInput,
+.filterSelect {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #dce5ed;
+  border-radius: 9px;
+  background: #fff;
+  color: #173b5e;
+  font: inherit;
+  outline: none;
+}
+
+.filterInput:focus,
+.filterSelect:focus {
+  border-color: #2585c5;
+}
+
+.resultsInfo {
+  color: #8293a3;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.noResults {
+  background: #fff;
+  border: 1px solid #e8eef4;
+  border-radius: 12px;
+  padding: 30px;
+  text-align: center;
+  color: #8293a3;
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 700px) {
+  .filterGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Student Complaint System */
+
+.complaintSection {
+  background: #ffffff;
+  border: 1px solid #e8eef4;
+  border-radius: 15px;
+  padding: 24px;
+  margin-top: 40px;
+  margin-bottom: 35px;
+}
+
+.complaintDescription {
+  color: #8293a3;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0 0 22px;
+}
+
+.complaintForm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  background: #f8fbfd;
+  border: 1px solid #e8eef4;
+  border-radius: 12px;
+}
+
+.complaintTextarea {
+  width: 100%;
+  min-height: 130px;
+  resize: vertical;
+  padding: 13px;
+  border: 1px solid #dce5ed;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #173b5e;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.complaintTextarea:focus {
+  border-color: #2585c5;
+}
+
+.complaintForm button {
+  min-height: 44px;
+  align-self: flex-start;
+}
+
+.complaintForm button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.complaintSuccess {
+  background: #e9f8ef;
+  border: 1px solid #bce8ca;
+  color: #237a43;
+  padding: 13px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.complaintsHistory {
+  margin-top: 35px;
+}
+
+.complaintCardText {
+  color: #526b80;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.complaintStatus {
+  display: inline-block;
+  background: #eaf4fc;
+  color: #1769aa;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+  .complaintSection {
+    padding: 17px;
+  }
+
+  .complaintForm {
+    padding: 15px;
+  }
+
+  .complaintForm button {
+    width: 100%;
+  }
+
+  .complaintsHistory {
+    margin-top: 25px;
+  }
+}
